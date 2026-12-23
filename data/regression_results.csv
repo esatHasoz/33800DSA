@@ -1,0 +1,22 @@
+model,term,pct_effect,ci_lo,ci_hi,p,n,r2
+M1: period only,"C(period, Treatment('holiday'))[T.classes]",79.1797,55.7174,106.177,0.0,1510,0.1479
+M1: period only,"C(period, Treatment('holiday'))[T.finals]",71.2569,24.2333,136.0793,0.001,1510,0.1479
+M1: period only,"C(period, Treatment('holiday'))[T.pre_university]",-4.1033,-20.0098,14.9662,0.6507,1510,0.1479
+"M2: + weekend, term start, season","C(period, Treatment('holiday'))[T.classes]",69.8246,42.7191,102.078,0.0,1510,0.1944
+"M2: + weekend, term start, season","C(period, Treatment('holiday'))[T.finals]",78.443,29.4584,145.9623,0.0004,1510,0.1944
+"M2: + weekend, term start, season","C(period, Treatment('holiday'))[T.pre_university]",-2.5269,-18.0043,15.8722,0.7717,1510,0.1944
+"M2: + weekend, term start, season",C(season)[T.spring],-33.3108,-44.0408,-20.5233,0.0,1510,0.1944
+"M2: + weekend, term start, season",C(season)[T.summer],-24.6068,-37.3862,-9.2192,0.0029,1510,0.1944
+"M2: + weekend, term start, season",C(season)[T.winter],-21.2894,-33.0564,-7.4541,0.0038,1510,0.1944
+"M2: + weekend, term start, season",weekend,3.5784,-4.4779,12.3142,0.3947,1510,0.1944
+"M2: + weekend, term start, season",term_start,21.0935,-0.3328,47.126,0.0541,1510,0.1944
+M3: + weather,"C(period, Treatment('holiday'))[T.classes]",72.8579,44.8002,106.3524,0.0,1509,0.1994
+M3: + weather,"C(period, Treatment('holiday'))[T.finals]",78.7956,29.2933,147.2507,0.0004,1509,0.1994
+M3: + weather,"C(period, Treatment('holiday'))[T.pre_university]",-0.9385,-16.8625,18.0354,0.916,1509,0.1994
+M3: + weather,C(season)[T.spring],-31.9045,-42.9959,-18.6551,0.0,1509,0.1994
+M3: + weather,C(season)[T.summer],-27.62,-42.2559,-9.2744,0.005,1509,0.1994
+M3: + weather,C(season)[T.winter],-16.9068,-31.5055,0.8036,0.0603,1509,0.1994
+M3: + weather,weekend,3.9429,-4.1175,12.681,0.3477,1509,0.1994
+M3: + weather,term_start,21.6601,-0.1844,48.2851,0.0522,1509,0.1994
+M3: + weather,temp_c,0.3748,-0.8456,1.6102,0.549,1509,0.1994
+M3: + weather,rainy,-10.6986,-18.9362,-1.6239,0.0219,1509,0.1994
