@@ -1,0 +1,14 @@
+test,p_raw,p_holm,significant_after_holm
+H1 classes vs holiday steps,2.6088863863273102e-39,3.130663663592772e-38,True
+H1 class effect in regression (with controls),0.0,0.0,True
+H2 finals vs classes steps,0.7537987070531845,1.0,False
+H3 steps decline over term weeks (Spearman),8.912422486525751e-05,0.0008912422486525751,True
+H3 first-3-weeks effect in regression,0.0522,0.3756967576147776,False
+H4 resting HR before vs during term,0.15970937120855855,0.7985468560427927,False
+H4 HRV before vs during term,0.9711800373922448,1.0,False
+H5 sleep-estimate bias differs by period,0.0469620947018472,0.3756967576147776,False
+H5 estimated wake time classes vs holiday,0.1007589466123369,0.6045536796740214,False
+H6 walking speed classes vs holiday,2.4819313211675655e-30,2.730124453284322e-29,True
+H7 lifting -> next-day resting HR,0.3589,1.0,False
+H7 lifting -> next-day HRV,0.8228,1.0,False
+Weather: rainy day effect,0.0219,0.1971,False
