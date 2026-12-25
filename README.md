@@ -1,6 +1,8 @@
 # How University Moves Me
 ### 4 years of my own Apple Health data vs. the Sabancı academic calendar
 
+[![Watch the 66-second film](figures/film_poster.png)](https://esathasoz.github.io/33800DSA/film.mp4)
+
 > DSA course project · Mustafa Esad Hasözhan
 > **[▶ Interactive version](https://esathasoz.github.io/33800DSA/)** · **[Full methods & results](METHODS.md)** · **[Pre-registered predictions](predictions.md)**
 
