@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How University Moves Me</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f7f9; --ink: #191919; --ink-2: #666666; --rule: #e6e6e6;
+    --classes: #257de0; --finals: #f47230; --holiday: #00b894; --pre: #f2a600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #191919; --surface-2: #232323; --ink: #efefef; --ink-2: #9c9c9c; --rule: #333333;
+      --classes: #338ced; --finals: #e76624; --holiday: #00a888; --pre: #d28e05;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: var(--surface); color: var(--ink); }
+  main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
+  h2 { font-size: 20px; margin: 48px 0 6px; }
+  .lede { color: var(--ink-2); max-width: 680px; margin: 0 0 28px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface-2); border-radius: 12px; padding: 16px 18px; }
+  .tile .big { font-size: 32px; font-weight: 650; letter-spacing: -0.02em; }
+  .tile .sub { color: var(--ink-2); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
+  .chip { border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .chip[aria-pressed="true"] { background: var(--surface-2); border-color: var(--ink-2); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  select { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+  .chart { width: 100%; height: 380px; }
+  .note { color: var(--ink-2); font-size: 13px; }
+  a { color: var(--classes); }
+  details { margin-top: 10px; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<main>
+  <h1>How university moves me</h1>
+  <p class="lede">My phone logged my steps every day for four years, covering my YKS prep year, my arrival at Sabancı and every term since. This page lets you explore how the academic calendar shapes my day. <a href="https://github.com/esatHasoz/33800DSA">Code, methods and the full write-up on GitHub →</a></p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Four years of steps</h2>
+  <p class="note">7-day average. Blue bands are class periods and orange bands are final exams. Hover to see a day.</p>
+  <div class="controls">
+    <label class="note" for="metric">Metric</label>
+    <select id="metric">
+      <option value="steps">Daily steps</option>
+      <option value="walking_speed_kmh">Walking speed (km/h)</option>
+      <option value="est_wake_h">Estimated wake time (h)</option>
+    </select>
+    <label class="note" for="range">Range</label>
+    <select id="range">
+      <option value="all">All (2022–2026)</option>
+      <option value="2023">2023</option><option value="2024">2024</option>
+      <option value="2025">2025</option><option value="2026">2026</option>
+    </select>
+  </div>
+  <div id="timeline" class="chart"></div>
+
+  <h2>Compare periods</h2>
+  <p class="note">Each dot is one day. Toggle periods to compare them. Trip days are excluded.</p>
+  <div class="controls" id="chips"></div>
+  <div id="compare" class="chart"></div>
+  <details><summary class="note">Show as table</summary><table id="tbl"></table></details>
+
+  <h2>Since August 2026: heart</h2>
+  <p class="note">When classes started, my steps doubled, but my resting heart rate and HRV barely moved.</p>
+  <div id="heart" class="chart" style="height:320px"></div>
+
+  <p class="note" style="margin-top:40px">n = 1, and the results describe only me. Steps count only when the phone is carried. The estimated wake time comes from phone inactivity and has about ±70 min error per night (validated against the Apple Watch), so only period averages are meaningful.</p>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const P = { pre_university: ["Before university", "--pre"], holiday: ["Holiday", "--holiday"], classes: ["Classes", "--classes"], finals: ["Finals", "--finals"] };
+const ORDER = ["pre_university", "holiday", "classes", "finals"];
+const LABEL = { steps: "Daily steps", walking_speed_kmh: "Walking speed (km/h)", est_wake_h: "Estimated wake time (h)" };
+const fmtHour = h => { const m = Math.round(h * 60); return String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const median = a => { const s = a.filter(v => v != null).sort((x, y) => x - y); if (!s.length) return null; const k = Math.floor(s.length / 2); return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+const rows = DATA.date.map((d, i) => ({ date: d, period: DATA.period[i], trip: DATA.trip[i], steps: DATA.steps[i], walking_speed_kmh: DATA.walking_speed_kmh[i], resting_hr: DATA.resting_hr[i], hrv_sdnn: DATA.hrv_sdnn[i], est_wake_h: DATA.est_wake_h[i] }));
+const clean = rows.filter(r => !r.trip);
+
+function layout(extra) {
+  return Object.assign({
+    margin: { l: 56, r: 16, t: 10, b: 40 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    font: { color: css("--ink-2"), size: 12 }, hovermode: "x unified", showlegend: false,
+    xaxis: { gridcolor: css("--rule"), zeroline: false }, yaxis: { gridcolor: css("--rule"), zeroline: false },
+    hoverlabel: { bgcolor: css("--surface"), bordercolor: css("--rule"), font: { color: css("--ink") } }
+  }, extra || {});
+}
+const cfg = { displayModeBar: false, responsive: true };
+
+function tiles() {
+  const m = p => median(clean.filter(r => r.period === p).map(r => r.steps));
+  const c = m("classes"), h = m("holiday");
+  const early = median(clean.filter((r, i) => r.period === "classes").filter(r => { const t = DATA.terms.find(t => r.date >= t.cs && r.date <= t.ce); return t && (new Date(r.date) - new Date(t.cs)) / 864e5 < 21; }).map(r => r.steps));
+  const t = [
+    [Math.round(c / h * 10) / 10 + "×", "more steps on a class day than on a holiday (" + Math.round(c).toLocaleString() + " vs " + Math.round(h).toLocaleString() + ")"],
+    ["+" + DATA.reg.classes_pct + "%", "class-period effect after controlling for weekday, season, term start and weather (95% CI " + DATA.reg.lo + "–" + DATA.reg.hi + "%)"],
+    [Math.round(early).toLocaleString(), "median steps in the first 3 weeks of a term; it drops to ~7,000 after that"],
+    ["≈ 0", "difference between finals weeks and class weeks"]
+  ];
+  document.getElementById("tiles").innerHTML = t.map(([b, s]) => `<div class="tile"><div class="big">${b}</div><div class="sub">${s}</div></div>`).join("");
+}
+
+function rolling(xs, w) {
+  return xs.map((_, i) => { const s = xs.slice(Math.max(0, i - (w >> 1)), i + (w >> 1) + 1).filter(v => v != null); return s.length >= Math.ceil(w / 2) ? s.reduce((a, b) => a + b, 0) / s.length : null; });
+}
+
+function timeline() {
+  const metric = document.getElementById("metric").value, range = document.getElementById("range").value;
+  const r = rows.filter(x => range === "all" || x.date.startsWith(range));
+  const y = rolling(r.map(x => x[metric]), 7);
+  const shapes = [];
+  DATA.terms.forEach(t => {
+    shapes.push({ type: "rect", xref: "x", yref: "paper", x0: t.cs, x1: t.ce, y0: 0, y1: 1, fillcolor: css("--classes"), opacity: 0.08, line: { width: 0 }, layer: "below" });
+    shapes.push({ type: "rect", xref: "x", yref: "paper", x0: t.fs, x1: t.fe, y0: 0, y1: 1, fillcolor: css("--finals"), opacity: 0.22, line: { width: 0 }, layer: "below" });
+  });
+  const text = r.map((x, i) => `${x.date} · ${P[x.period][0]}${x.trip ? " · trip" : ""}<br>${LABEL[metric]}: ${y[i] == null ? "–" : metric === "est_wake_h" ? fmtHour(y[i]) : metric === "steps" ? Math.round(y[i]).toLocaleString() : y[i].toFixed(2)}`);
+  Plotly.react("timeline", [{ x: r.map(x => x.date), y, type: "scatter", mode: "lines", line: { color: css("--ink"), width: 2 }, text, hovertemplate: "%{text}<extra></extra>" }],
+    layout({ shapes, xaxis: { range: range === "all" ? undefined : [range + "-01-01", range + "-12-31"], gridcolor: css("--rule"), type: "date" }, yaxis: { title: LABEL[metric], gridcolor: css("--rule"), zeroline: false } }), cfg);
+}
+
+const active = new Set(ORDER);
+function chips() {
+  document.getElementById("chips").innerHTML = ORDER.map(p => `<button class="chip" aria-pressed="true" data-p="${p}"><span class="dot" style="background:${css(P[p][1])}"></span>${P[p][0]}</button>`).join("");
+  document.querySelectorAll("#chips .chip").forEach(b => b.onclick = () => {
+    const p = b.dataset.p; if (active.has(p) && active.size > 1) active.delete(p); else active.add(p);
+    b.setAttribute("aria-pressed", active.has(p)); compare();
+  });
+}
+
+function compare() {
+  const metric = document.getElementById("metric").value;
+  const ps = ORDER.filter(p => active.has(p));
+  const traces = ps.map(p => {
+    const v = clean.filter(r => r.period === p && r[metric] != null).map(r => r[metric]);
+    return { type: "box", y: v, name: P[p][0], boxpoints: "all", jitter: 0.5, pointpos: 0, marker: { color: css(P[p][1]), size: 4, opacity: 0.35 }, line: { color: css("--ink"), width: 1.5 }, fillcolor: "rgba(0,0,0,0)", hoveron: "boxes", whiskerwidth: 0 };
+  });
+  Plotly.react("compare", traces, layout({ hovermode: "closest", yaxis: { title: LABEL[metric], gridcolor: css("--rule"), zeroline: false } }), cfg);
+  const fmt = v => v == null ? "–" : metric === "est_wake_h" ? fmtHour(v) : metric === "steps" ? Math.round(v).toLocaleString() : v.toFixed(2);
+  document.getElementById("tbl").innerHTML = "<tr><th>Period</th><th>Days</th><th>Median</th></tr>" + ps.map(p => { const v = clean.filter(r => r.period === p && r[metric] != null).map(r => r[metric]); return `<tr><td>${P[p][0]}</td><td>${v.length}</td><td>${fmt(median(v))}</td></tr>`; }).join("");
+}
+
+function heart() {
+  const r = rows.filter(x => x.date >= "2026-08-07");
+  const sm = k => rolling(r.map(x => x[k]), 7);
+  Plotly.react("heart", [
+    { x: r.map(x => x.date), y: sm("resting_hr"), name: "Resting HR (bpm)", type: "scatter", mode: "lines", line: { color: css("--finals"), width: 2 }, xaxis: "x", yaxis: "y" },
+    { x: r.map(x => x.date), y: sm("hrv_sdnn"), name: "HRV SDNN (ms)", type: "scatter", mode: "lines", line: { color: css("--classes"), width: 2 }, xaxis: "x2", yaxis: "y2" }
+  ], layout({
+    grid: { rows: 1, columns: 2, pattern: "independent" }, showlegend: false,
+    shapes: ["x", "x2"].map(x => ({ type: "line", xref: x, yref: x === "x" ? "y domain" : "y2 domain", x0: "2026-09-28", x1: "2026-09-28", y0: 0, y1: 1, line: { color: css("--ink-2"), dash: "dash", width: 1 } })),
+    annotations: [{ text: "Resting HR (bpm)", xref: "x domain", yref: "y domain", x: 0, y: 1.08, showarrow: false, xanchor: "left", font: { color: css("--ink") } }, { text: "HRV (ms)", xref: "x2 domain", yref: "y2 domain", x: 0, y: 1.08, showarrow: false, xanchor: "left", font: { color: css("--ink") } }],
+    margin: { l: 48, r: 16, t: 30, b: 40 },
+    xaxis: { gridcolor: css("--rule") }, xaxis2: { gridcolor: css("--rule") }, yaxis: { gridcolor: css("--rule") }, yaxis2: { gridcolor: css("--rule") }
+  }), cfg);
+}
+
+tiles(); chips(); timeline(); compare(); heart();
+document.getElementById("metric").onchange = () => { timeline(); compare(); };
+document.getElementById("range").onchange = timeline;
+</script>
+</body>
+</html>
